@@ -1,4 +1,10 @@
-const ALLOWED_HOSTS = new Set(['api.binance.com', 'api-contract.weex.com']);
+const ALLOWED_HOSTS = new Set([
+  'api.binance.com',
+  'fapi.binance.com',
+  'api-contract.weex.com',
+  'fapi.bitunix.com',
+  'contract.mexc.com'
+]);
 const ALLOWED_METHODS = new Set(['GET', 'POST']);
 export default async function handler(req, res) {
   const token = process.env.RELAY_TOKEN || '';
