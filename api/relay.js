@@ -3,7 +3,7 @@ const ALLOWED_HOSTS = new Set([
   'fapi.binance.com',
   'api-contract.weex.com',
   'fapi.bitunix.com',
-  'contract.mexc.com'
+  'contract.mexc.com',
   'api.mexc.com'
 ]);
 const ALLOWED_METHODS = new Set(['GET', 'POST']);
