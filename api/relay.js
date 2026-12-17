@@ -4,6 +4,7 @@ const ALLOWED_HOSTS = new Set([
   'api-contract.weex.com',
   'fapi.bitunix.com',
   'contract.mexc.com'
+  'api.mexc.com'
 ]);
 const ALLOWED_METHODS = new Set(['GET', 'POST']);
 export default async function handler(req, res) {
