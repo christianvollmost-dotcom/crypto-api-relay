@@ -61,7 +61,13 @@ export default async function handler(req, res) {
         const base = isBsc ? 'https://bsc.blockscout.com' : 'https://eth.blockscout.com';
         const url = `${base}/api/v2/addresses/${encodeURIComponent(addr)}/transactions`;
         const r = await fetch(url);
-        if (!r.ok) throw new Error(`${chain}_BS_${r.status}:${url}`);
+        if (!r.ok) {
+          if (isBsc && r.status === 404) {
+            out.push({ chain, address: addr, txs: [], dbg: `BSC_BS_${r.status}:${url}` });
+            continue;
+          }
+          throw new Error(`${chain}_BS_${r.status}:${url}`);
+        }
         const j = await r.json();
         out.push({ chain, address: addr, txs: Array.isArray(j.items) ? j.items : [], dbg: 'ok:blockscout' });
       } else if (chain === 'TERRA') {
