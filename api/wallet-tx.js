@@ -40,8 +40,12 @@ export default async function handler(req, res) {
       } else if (chain === 'BSC' || chain === 'ETH') {
         const isBsc = chain === 'BSC';
         const ak = (process.env.ANKR_API_KEY || '').trim();
-        if (ak) {
-          const r = await fetch(`https://rpc.ankr.com/${isBsc ? 'bsc' : 'eth'}/${encodeURIComponent(ak)}`, {
+        const configuredRpc = (process.env[isBsc ? 'ANKR_BSC_RPC_URL' : 'ANKR_ETH_RPC_URL'] || '').trim();
+        const rpc = configuredRpc || (ak
+          ? `https://rpc.ankr.com/${isBsc ? 'bsc' : 'eth'}/${encodeURIComponent(ak)}`
+          : '');
+        if (rpc) {
+          const r = await fetch(rpc, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getTransactionCount', params: [addr, 'latest'] })
@@ -55,8 +59,9 @@ export default async function handler(req, res) {
           }
         }
         const base = isBsc ? 'https://bsc.blockscout.com' : 'https://eth.blockscout.com';
-        const r = await fetch(`${base}/api/v2/addresses/${encodeURIComponent(addr)}/transactions`);
-        if (!r.ok) throw new Error(`${chain}_BS_${r.status}`);
+        const url = `${base}/api/v2/addresses/${encodeURIComponent(addr)}/transactions`;
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`${chain}_BS_${r.status}:${url}`);
         const j = await r.json();
         out.push({ chain, address: addr, txs: Array.isArray(j.items) ? j.items : [], dbg: 'ok:blockscout' });
       } else if (chain === 'TERRA') {
